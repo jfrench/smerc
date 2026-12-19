@@ -75,8 +75,7 @@ rflex_zones <- function(nn, w, cases, ex, alpha1 = 0.2,
   p <- rflex.midp(cases, ex, type = type, pop = pop)
   # determine which regions are "hot" (keep) or "cold" (remove)
   keep <- which(p < alpha1)
-  nkeep <- length(keep)
-  k <- max(sapply(nn, length))
+  k <- max(lengths(nn))
 
   if (length(keep) > 0) {
     remove <- setdiff(seq_along(ex), keep)
@@ -86,19 +85,17 @@ rflex_zones <- function(nn, w, cases, ex, alpha1 = 0.2,
 
     N <- nrow(w)
     idx <- keep
-    lprimes <- log(primes100k[seq_len(N)])
 
     if (!loop) {
       # get list of list of logical vectors
-      czones <- scsg2_cpp(nn, w, idx = idx, nlevel = k, verbose = verbose, lprimes)
+      czones <- scsg2_cpp(nn, w, idx = idx, nlevel = k, verbose = verbose)
       # convert to zone indices
       czones <- logical2zones(czones, nn, idx)
       # return distinct zones
       return(czones[distinct(czones)])
     } else {
       czones <- list()
-      pri <- primes100k[seq_len(N)]
-      czones_id <- numeric(0) # unique identifier of each zone
+      czones_id <- character(0) # unique identifier of each zone
       for (i in keep) {
         if (verbose) {
           if ((i %% pfreq) == 0) {
@@ -108,22 +105,19 @@ rflex_zones <- function(nn, w, cases, ex, alpha1 = 0.2,
             )
           }
         }
-        # logical vector zones for idxi
-        izones <- scsg2_cpp(nn, w, i, k, lprimes, verbose = FALSE)
+        # logical vector zones for idx i
+        izones <- scsg2_cpp(nn, w, i, k, verbose = FALSE)
         # convert to region ids
         izones <- logical2zones(izones, nn, idx = i)
         # determine unique ids for izones
-        izones_id <- sapply(izones, function(xi) sum(lprimes[xi]))
-        # determine if some izones are duplicated with czones
-        # remove duplicates and then combine with czones
-        dup_id <- which(izones_id %in% czones_id)
-        if (length(dup_id) > 0) {
-          czones <- combine.zones(czones, izones[-dup_id])
-          czones_id <- c(czones_id, izones_id[-dup_id])
-        } else {
-          czones <- combine.zones(czones, izones)
-          czones_id <- c(czones_id, izones_id)
-        }
+        izones_id <- vapply(izones, function(xi) {
+          paste(sort.int(xi), collapse = ",")
+        }, character(1))
+        # identify zones not previously encountered
+        new <- !(izones_id %in% czones_id)
+        # retain new zones and their identifiers
+        czones <- combine.zones(czones, izones[new])
+        czones_id <- c(czones_id, izones_id[new])
       }
       return(czones)
     }
@@ -147,7 +141,8 @@ arg_check_rflex_zones <- function(nn, w, cases, ex,
   N <- length(nn)
   if (nrow(w) != N) stop("nrow(w) must match length(nn)")
   if (length(cases) != N) stop("length(cases) must match length(nn)")
-  if (length(alpha1) != 1 | alpha1 <= 0) {
+  if (length(alpha1) != 1 || !is.numeric(alpha1) ||
+      is.na(alpha1) || alpha1 <= 0 || alpha1 > 1) {
     stop("alpha1 must be in (0, 1]")
   }
   if (!is.element(type, c("poisson", "binomial"))) {

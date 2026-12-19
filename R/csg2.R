@@ -81,7 +81,7 @@ lcsg2 <- function(lcz, cnn, cw) {
   if (is.null(x)) {
     return(NULL)
   } else {
-    x[smerc::distinct(x, N = length(cnn))]
+    unique(x)
   }
 }
 

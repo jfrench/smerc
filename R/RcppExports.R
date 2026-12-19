@@ -37,8 +37,8 @@ stat_binom_adj_cpp <- function(yin, ty, popin, popout, logpopin, logpopout, tpop
     .Call(`_smerc_stat_binom_adj_cpp`, yin, ty, popin, popout, logpopin, logpopout, tpop, min_cases, return_max)
 }
 
-scsg2_cpp <- function(nn, w, idx, nlevel, lprimes, verbose = FALSE) {
-    .Call(`_smerc_scsg2_cpp`, nn, w, idx, nlevel, lprimes, verbose)
+scsg2_cpp <- function(nn, w, idx, nlevel, verbose = FALSE) {
+    .Call(`_smerc_scsg2_cpp`, nn, w, idx, nlevel, verbose)
 }
 
 stat_poisson_cpp <- function(yin, yout, ein, eout, a, shape) {
@@ -57,7 +57,7 @@ mc_pvalue_cpp <- function(tobs, tsim) {
     .Call(`_smerc_mc_pvalue_cpp`, tobs, tsim)
 }
 
-flex_test_cpp <- function(nn, cases, pop, w, k, ex, type, nsim, alpha, lprimes, verbose = TRUE) {
-    .Call(`_smerc_flex_test_cpp`, nn, cases, pop, w, k, ex, type, nsim, alpha, lprimes, verbose)
+flex_test_cpp <- function(nn, cases, pop, w, k, ex, type, nsim, alpha, verbose = TRUE) {
+    .Call(`_smerc_flex_test_cpp`, nn, cases, pop, w, k, ex, type, nsim, alpha, verbose)
 }
 

@@ -62,15 +62,13 @@ flex_test <- function(coords, cases, pop, w, k = 10,
   coords <- as.matrix(coords)
   # get list of nearest neighbors
   nn <- knn(coords, longlat = longlat, k = k)
-  # get vector of log primes
-  lprimes <- log(primes100k[seq_len(nrow(w))])
   # convert type to integer
   itype <- ifelse(type == "poisson", 0, 1)
   # run flex_test via cpp
   pruned <- flex_test_cpp(
     nn = nn, cases = cases, pop = pop, w = w, k = k,
     ex = ex, type = itype, nsim = nsim, alpha = alpha,
-    lprimes = lprimes, verbose = TRUE
+    verbose = TRUE
   )
   pruned <- sig_noc(
     tobs = pruned$tobs, zones = pruned$zones,

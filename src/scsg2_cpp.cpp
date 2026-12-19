@@ -1,27 +1,16 @@
 #include <Rcpp.h>
+#include <unordered_set>
 using namespace Rcpp;
 using namespace std;
 
-double hash_cz(std::vector<bool> &cz, const NumericVector &lprimes) {
-  double pid = 0;
-  unsigned int cz_size = cz.size();
-  for(unsigned int i = 0; i < cz_size; i++) {
-    if (cz[i] == true) {
-      pid += lprimes[i];
-    }
-  }
-  return pid;
-}
-
 std::list<std::vector<bool>> link_cz_nb(std::vector<bool> &cz,
                                         const IntegerVector &nb,
-                                        std::unordered_set<double> &lz_hash_table,
-                                        const NumericVector &lprimes) {
+                                        std::unordered_set<std::vector<bool>> &lz_hash_table) {
   unsigned int nb_size = nb.length();
   std::list<std::vector<bool>> lz;
   for(unsigned int i = 0; i < nb_size; i++) {
     cz[nb[i]] = true;
-    if (lz_hash_table.insert(hash_cz(cz, lprimes)).second) {
+    if (lz_hash_table.insert(cz).second) {
       // insertion successful, add cz to list
       lz.emplace_back(cz);
     }
@@ -81,26 +70,24 @@ std::list<vector<bool>> csg2_cpp(std::vector<bool> &cz,
                                  IntegerVector &cnn,
                                  IntegerMatrix &cw,
                                  IntegerVector &s,
-                                 std::unordered_set<double> &lz_hash_table,
-                                 NumericVector &lprimes) {
+                                 std::unordered_set<std::vector<bool>> &lz_hash_table) {
   LogicalVector ab = (add_biv(cz, colsums_sub(cw, cz)) >= 1);
-  return link_cz_nb(cz, s[lmb(ab, cz)], lz_hash_table, lprimes);
+  return link_cz_nb(cz, s[lmb(ab, cz)], lz_hash_table);
 }
 
 std::list<std::vector<bool>> lcsg2_cpp(std::list<std::vector<bool>> &lz,
                                        IntegerVector &cnn,
                                        IntegerMatrix &cw,
-                                       IntegerVector &s,
-                                       NumericVector &lprimes) {
+                                       IntegerVector &s) {
   // initialize needed variables
   std::list<std::vector<bool>> new_lz;
-  std::unordered_set<double> lz_hash_table;
+  std::unordered_set<std::vector<bool>> lz_hash_table;
   auto lz_end = lz.end();
 
   for (auto lit = lz.begin(); lit != lz_end; lit++) {
     // *lit has cz (current zone)
     // expand cz to lz and splice to end of new_lz
-    new_lz.splice(new_lz.end(), csg2_cpp(*lit, cnn, cw, s, lz_hash_table, lprimes));
+    new_lz.splice(new_lz.end(), csg2_cpp(*lit, cnn, cw, s, lz_hash_table));
   }
   return new_lz;
 }
@@ -130,7 +117,6 @@ std::list<std::list<std::vector<bool>>> scsg2_cpp(List &nn,
                                                   IntegerMatrix &w,
                                                   IntegerVector &idx,
                                                   unsigned int &nlevel,
-                                                  NumericVector &lprimes,
                                                   bool verbose=false) {
   // declare int
   unsigned int i, clevel, nidx = idx.length();
@@ -181,7 +167,7 @@ std::list<std::list<std::vector<bool>>> scsg2_cpp(List &nn,
       // determine new set of zones from
       // previous list of candidate zones
       // and add to back list of zones
-      zidx.emplace_back(lcsg2_cpp(zidx.back(), cnn, cw, s, lprimes));
+      zidx.emplace_back(lcsg2_cpp(zidx.back(), cnn, cw, s));
       //if there are no more connected neighbors for
       // the current vector of zones, end expansion
       if (zidx.back().empty()) {
@@ -538,7 +524,6 @@ List flex_test_cpp (List nn,
                     unsigned int type,
                     unsigned int nsim,
                     double alpha,
-                    NumericVector lprimes,
                     bool verbose = true) {
   IntegerVector idx = seq(1, nn.length());
   if (verbose) {
@@ -551,7 +536,7 @@ List flex_test_cpp (List nn,
   unsigned int uint_ty = floor(sum(cases));
 
   IntegerVector cnn;
-  std::list<std::list<std::vector<bool>>> z = scsg2_cpp(nn, w, idx, k, lprimes, verbose);
+  std::list<std::list<std::vector<bool>>> z = scsg2_cpp(nn, w, idx, k, verbose);
   std::vector<NumericVector> tobs_nested, pvalues_nested;
   std::vector<NumericVector> ysim;
 

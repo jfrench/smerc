@@ -68,7 +68,6 @@ rzones4b <- suppressMessages(rflex_zones(nn,
 # load(system.file("R/sysdata.rda", package = "smerc"))
 primes100k <- get0("primes100k",
                    envir = asNamespace("smerc"))
-lprimes <- log(primes100k[seq_along(nn)])
 # compare list of zones with possibly different orderings
 zcompare <- function(z1, z2) {
   s1 <- sapply(z1, sort)

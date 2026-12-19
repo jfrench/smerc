@@ -32,19 +32,19 @@ flex_zones <- function(coords, w, k = 10, longlat = FALSE,
   nn <- knn(coords = coords, longlat = longlat, k = k)
   N <- nrow(coords)
   idx <- seq_along(nn)
-  lprimes <- log(primes100k[seq_len(N)])
 
   if (!loop) {
     # get list of list of logical vectors
-    czones <- scsg2_cpp(nn, w, idx = idx, nlevel = k, lprimes = lprimes, verbose = verbose)
+    czones <- scsg2_cpp(nn, w, idx = idx, nlevel = k,
+                        verbose = verbose)
     # convert to zone indices
     czones <- logical2zones(czones, nn, idx)
     # return distinct zones
     return(czones[distinct(czones)])
   } else {
     czones <- list()
-    pri <- primes100k[seq_len(N)]
-    czones_id <- numeric(0) # unique identifier of each zone
+    czones_id <- character(0) # unique identifier of each zone
+
     for (i in seq_len(N)) {
       if (verbose) {
         if ((i %% pfreq) == 0) {
@@ -54,22 +54,19 @@ flex_zones <- function(coords, w, k = 10, longlat = FALSE,
           )
         }
       }
-      # logical vector zones for idxi
-      izones <- scsg2_cpp(nn, w, i, k, lprimes, verbose = FALSE)
+      # logical vector zones for idx i
+      izones <- scsg2_cpp(nn, w, i, k, verbose = FALSE)
       # convert to region ids
       izones <- logical2zones(izones, nn, idx = i)
       # determine unique ids for izones
-      izones_id <- sapply(izones, function(xi) sum(lprimes[xi]))
-      # determine if some izones are duplicated with czones
-      # remove duplicates and then combine with czones
-      dup_id <- which(izones_id %in% czones_id)
-      if (length(dup_id) > 0) {
-        czones <- combine.zones(czones, izones[-dup_id])
-        czones_id <- c(czones_id, izones_id[-dup_id])
-      } else {
-        czones <- combine.zones(czones, izones)
-        czones_id <- c(czones_id, izones_id)
-      }
+      izones_id <- vapply(izones, function(xi) {
+        paste(sort.int(xi), collapse = ",")
+      }, character(1))
+      # identify zones not previously encountered
+      keep <- !(izones_id %in% czones_id)
+      # retain new zones and their identifiers
+      czones <- combine.zones(czones, izones[keep])
+      czones_id <- c(czones_id, izones_id[keep])
     }
     return(czones)
   }

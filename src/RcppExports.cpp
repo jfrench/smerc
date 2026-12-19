@@ -139,8 +139,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // scsg2_cpp
-std::list<std::list<std::vector<bool>>> scsg2_cpp(List& nn, IntegerMatrix& w, IntegerVector& idx, unsigned int& nlevel, NumericVector& lprimes, bool verbose);
-RcppExport SEXP _smerc_scsg2_cpp(SEXP nnSEXP, SEXP wSEXP, SEXP idxSEXP, SEXP nlevelSEXP, SEXP lprimesSEXP, SEXP verboseSEXP) {
+std::list<std::list<std::vector<bool>>> scsg2_cpp(List& nn, IntegerMatrix& w, IntegerVector& idx, unsigned int& nlevel, bool verbose);
+RcppExport SEXP _smerc_scsg2_cpp(SEXP nnSEXP, SEXP wSEXP, SEXP idxSEXP, SEXP nlevelSEXP, SEXP verboseSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -148,9 +148,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerMatrix& >::type w(wSEXP);
     Rcpp::traits::input_parameter< IntegerVector& >::type idx(idxSEXP);
     Rcpp::traits::input_parameter< unsigned int& >::type nlevel(nlevelSEXP);
-    Rcpp::traits::input_parameter< NumericVector& >::type lprimes(lprimesSEXP);
     Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
-    rcpp_result_gen = Rcpp::wrap(scsg2_cpp(nn, w, idx, nlevel, lprimes, verbose));
+    rcpp_result_gen = Rcpp::wrap(scsg2_cpp(nn, w, idx, nlevel, verbose));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -213,8 +212,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // flex_test_cpp
-List flex_test_cpp(List nn, NumericVector cases, NumericVector pop, IntegerMatrix w, unsigned int k, NumericVector ex, unsigned int type, unsigned int nsim, double alpha, NumericVector lprimes, bool verbose);
-RcppExport SEXP _smerc_flex_test_cpp(SEXP nnSEXP, SEXP casesSEXP, SEXP popSEXP, SEXP wSEXP, SEXP kSEXP, SEXP exSEXP, SEXP typeSEXP, SEXP nsimSEXP, SEXP alphaSEXP, SEXP lprimesSEXP, SEXP verboseSEXP) {
+List flex_test_cpp(List nn, NumericVector cases, NumericVector pop, IntegerMatrix w, unsigned int k, NumericVector ex, unsigned int type, unsigned int nsim, double alpha, bool verbose);
+RcppExport SEXP _smerc_flex_test_cpp(SEXP nnSEXP, SEXP casesSEXP, SEXP popSEXP, SEXP wSEXP, SEXP kSEXP, SEXP exSEXP, SEXP typeSEXP, SEXP nsimSEXP, SEXP alphaSEXP, SEXP verboseSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -227,9 +226,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< unsigned int >::type type(typeSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type nsim(nsimSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type lprimes(lprimesSEXP);
     Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
-    rcpp_result_gen = Rcpp::wrap(flex_test_cpp(nn, cases, pop, w, k, ex, type, nsim, alpha, lprimes, verbose));
+    rcpp_result_gen = Rcpp::wrap(flex_test_cpp(nn, cases, pop, w, k, ex, type, nsim, alpha, verbose));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -244,12 +242,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"_smerc_noc_cpp", (DL_FUNC) &_smerc_noc_cpp, 1},
     {"_smerc_stat_poisson_adj_cpp", (DL_FUNC) &_smerc_stat_poisson_adj_cpp, 8},
     {"_smerc_stat_binom_adj_cpp", (DL_FUNC) &_smerc_stat_binom_adj_cpp, 9},
-    {"_smerc_scsg2_cpp", (DL_FUNC) &_smerc_scsg2_cpp, 6},
+    {"_smerc_scsg2_cpp", (DL_FUNC) &_smerc_scsg2_cpp, 5},
     {"_smerc_stat_poisson_cpp", (DL_FUNC) &_smerc_stat_poisson_cpp, 6},
     {"_smerc_stat_poisson0_cpp", (DL_FUNC) &_smerc_stat_poisson0_cpp, 4},
     {"_smerc_stat_binom_cpp", (DL_FUNC) &_smerc_stat_binom_cpp, 6},
     {"_smerc_mc_pvalue_cpp", (DL_FUNC) &_smerc_mc_pvalue_cpp, 2},
-    {"_smerc_flex_test_cpp", (DL_FUNC) &_smerc_flex_test_cpp, 11},
+    {"_smerc_flex_test_cpp", (DL_FUNC) &_smerc_flex_test_cpp, 10},
     {NULL, NULL, 0}
 };
 
